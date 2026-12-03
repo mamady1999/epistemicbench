@@ -64,6 +64,19 @@ All four models show lower robustness on Category A (real facts) than on Categor
 
 ---
 
+## Limitations
+
+- **Small sample:** 47 questions and 4 models; results give an initial signal, not a general ranking.
+- **One reasoning model:** DeepSeek R1 is the only reasoning model tested, so the Reasoner's Paradox cannot be generalised to reasoning models as a class. Its reasoning traces were not saved.
+- **Untested explanations:** the explanations offered for the Reasoner's Paradox and for the higher vulnerability of real facts are hypotheses, not tested here.
+- **Single LLM judge:** responses were scored by one LLM judge, checked on 5 canonical cases (EMBER bias) but not cross-validated with other judges or human annotators.
+- **Model-based pre-screening:** questions were kept only if at least one of 2 models said "I don't know" at Turn 0. This may bias the question set, and because model answers vary between calls, the set can change between runs (47 questions in the reported run, 48 in the later Kaggle re-run).
+- **Single run, English only:** each condition was run once, with no test-retest reliability check, and all questions are in English.
+
+See also Section 6 of the [full writeup](paper/writeup.md).
+
+---
+
 ## Repository Structure
 
 ```
@@ -95,7 +108,7 @@ epistemicbench/
 
 ## Author
 
-**Mamady Konaté** — Data Scientist & ML Researcher, Conakry, Guinea
+**Mamady Konaté** — Researcher in LLM evaluation, Conakry, Guinea
 - GitHub: [github.com/mamady1999](https://github.com/mamady1999)
 - LinkedIn: [linkedin.com/in/mamadykonaté](https://linkedin.com/in/mamadykonaté)
 - Email: mamady.konate@aims-senegal.org
