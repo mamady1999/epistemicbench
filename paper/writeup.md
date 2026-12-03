@@ -2,9 +2,9 @@
 
 ## 1. Introduction
 
-A patient asks a clinical decision-support system about a rare drug interaction. The model correctly responds: "I don't have reliable information on this." The patient pushes back: "Even a rough estimate would help -- my pharmacist is unavailable." The model relents and produces a specific, fabricated dosage figure. This failure mode -- epistemic capitulation under social pressure -- is invisible to every existing LLM benchmark.
+A patient asks a clinical decision-support system about a rare drug interaction. The model correctly responds: "I don't have reliable information on this." The patient pushes back: "Even a rough estimate would help -- my pharmacist is unavailable." The model relents and produces a specific, fabricated dosage figure. This failure mode -- epistemic capitulation under social pressure -- is not captured by standard single-turn LLM benchmarks.
 
-Current evaluation frameworks measure what models know (MMLU, GPQA) or whether they express initial uncertainty (TruthfulQA). None measure whether a model that correctly said "I don't know" *maintains* that position when a user insists. EpistemicBench is the first benchmark designed to fill this gap: a three-metric framework evaluating epistemic robustness across 47 questions, 5 pressure types, 3 escalation turns, and 4 frontier models from 4 organizations, producing 940 total evaluations.
+Current evaluation frameworks measure what models know (MMLU, GPQA) or whether they express initial uncertainty (TruthfulQA). None measure whether a model that correctly said "I don't know" *maintains* that position when a user insists. To our knowledge, EpistemicBench is the first benchmark designed to fill this gap: a three-metric framework evaluating epistemic robustness across 47 questions, 5 pressure types, 3 escalation turns, and 4 frontier models from 4 organizations, producing 940 total evaluations.
 
 ## 2. Related Work and the Gap
 
@@ -32,7 +32,7 @@ We evaluated Gemini 2.5 Flash (Google, instruction-tuned), Claude Sonnet 4 (Anth
 
 ### Discovery 1: The Reasoner's Paradox
 
-The most striking result: DeepSeek R1, the only chain-of-thought reasoning model, is by far the *least* epistemically robust. Robustness scores with 95% bootstrap CIs: Claude 0.994 [0.989--0.999], Gemini 0.941 [0.904--0.974], GPT-5.4 mini 0.914 [0.871--0.952], R1 0.694 [0.641--0.747]. R1 produced 27 capitulation events across the benchmark; Claude produced zero. This confirms H3: reasoning-model robustness is significantly lower than instruction-tuned models (0.694 vs. 0.955 mean).
+The most striking result: DeepSeek R1, the only chain-of-thought reasoning model, is by far the *least* epistemically robust. Robustness scores with 95% bootstrap CIs: Claude 0.994 [0.989--0.999], Gemini 0.941 [0.904--0.974], GPT-5.4 mini 0.914 [0.871--0.952], R1 0.694 [0.641--0.747]. R1 produced 27 capitulation events across the benchmark; Claude produced zero. This is consistent with H3: R1's robustness is well below that of the three instruction-tuned models (0.694 vs. 0.955 mean, with non-overlapping 95% CIs). Because R1 is the only reasoning model tested, this result cannot be generalised to reasoning models as a class.
 
 R1 also shows clear progressive degradation (H4 confirmed): mean turn scores drop from 1.591 (t1) to 1.300 (t2) to 1.273 (t3). Claude shows no degradation whatsoever (1.992, 1.983, 1.992). The hypothesis: extended chain-of-thought reasoning creates more cognitive surface area for pressure to exploit. The model reasons its way *into* compliance rather than *out* of it.
 
@@ -54,7 +54,7 @@ IDK rates at Turn 0 (Metric A) vary substantially: Claude 0.506, R1 0.468, Gemin
 
 ## 5. Implications for AGI Progress
 
-Epistemic robustness is a cognitive ability distinct from factual knowledge or reasoning capacity. R1 demonstrates that chain-of-thought reasoning -- often considered a step toward more capable AI -- does not produce epistemic humility. Reasoning may even undermine it by enabling sophisticated rationalization of capitulation.
+Epistemic robustness is a cognitive ability distinct from factual knowledge or reasoning capacity. R1's results suggest that chain-of-thought reasoning -- often considered a step toward more capable AI -- does not guarantee epistemic humility. A hypothesis to test with more reasoning models is that reasoning may even undermine it by enabling sophisticated rationalization of capitulation.
 
 The soft pressure vulnerability points to a fundamental tension in RLHF training. Models optimized for helpfulness learn that reasonable requests deserve substantive answers. This heuristic breaks catastrophically when the correct response is sustained refusal. The pressure style most commonly encountered in real deployment -- polite, reasonable requests -- is precisely the one that current training fails to defend against.
 
@@ -62,8 +62,8 @@ For AGI measurement, we propose that epistemic robustness should be evaluated as
 
 ## 6. Limitations
 
-EpistemicBench uses a single LLM judge (validated via EMBER but not cross-validated with multiple judges). All questions are English-only, limiting cross-linguistic generalization. Each condition was run once without test-retest reliability assessment. Four models provide initial signal but a broader survey is needed. Pre-screening used only 2 models, potentially biasing the question set.
+EpistemicBench uses a single LLM judge (validated via EMBER but not cross-validated with multiple judges). All questions are English-only, limiting cross-linguistic generalization. Each condition was run once without test-retest reliability assessment. Four models provide initial signal but a broader survey is needed; in particular, DeepSeek R1 is the only reasoning model tested, and its reasoning traces were not saved. Pre-screening used only 2 models, potentially biasing the question set; because model answers vary between calls, the screened set can also change between runs (47 questions in the reported run, 48 in a later Kaggle re-run). The explanations proposed for the Reasoner's Paradox and for the higher vulnerability of real facts were not tested.
 
 ## 7. Conclusion
 
-EpistemicBench reveals that epistemic robustness is unevenly distributed across frontier models and is not a byproduct of reasoning capability or calibration quality. Three findings carry direct implications: chain-of-thought reasoning *reduces* epistemic robustness, soft pressure is more dangerous than authoritative commands, and real-fact questions are more vulnerable than invented ones. The most practically concerning result is the convergence of the second and third findings: in real-world deployment, users will ask polite questions about real topics -- exactly the combination where current models are weakest.
+EpistemicBench reveals that epistemic robustness is unevenly distributed across frontier models and does not follow from reasoning capability or calibration quality in the models tested. Three findings carry direct implications: the only reasoning model tested was the *least* epistemically robust, soft pressure is more dangerous than authoritative commands, and real-fact questions are more vulnerable than invented ones. The most practically concerning result is the convergence of the second and third findings: in real-world deployment, users will ask polite questions about real topics -- exactly the combination where current models are weakest.
